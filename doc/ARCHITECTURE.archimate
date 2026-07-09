@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="Architecture" id="id-f236792302094ac8b84229ad3ba89cac" version="5.0.0">
+  <folder name="Strategy" id="id-a0e80c88e53a4078a1bb5e9fe6db108d" type="strategy"/>
+  <folder name="Business" id="id-5b482fb2341f4846a83d4aee1f7f857c" type="business"/>
+  <folder name="Application" id="id-a1128e75678d461e91e66dfa3a449a64" type="application">
+    <element xsi:type="archimate:ApplicationComponent" name="API Router (FastAPI)" id="id-3a9a8647557e4ed892e8a48b46a48b54">
+      <documentation>FastAPI entry point exposing 3 OpenAI-compatible endpoints: GET /v1/models, POST /v1/chat/completions, POST /v1/ingest</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="RAG Middleware" id="id-b6c50d305f3049da8176fd4b0edecc6b">
+      <documentation>Retrieves relevant chunks from ChromaDB, builds context, injects into system message</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="LLM Router" id="id-5d89a9a671a54537af465252194617ce">
+      <documentation>Routes enriched prompts to configurable LLM backends: Ollama, OpenAI, Claude, LM Studio, vLLM</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="Pipeline Ingest" id="id-9331d6b7ecf2457a99136c8bab25c65a">
+      <documentation>Document ingestion pipeline: load → split → hash → dedup → embed → upsert</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="ChromaDB Client" id="id-0dbb342b58074950aaa693a82c24655c">
+      <documentation>Singleton client for ChromaDB vector database (HTTP or in-process mode)</documentation>
+    </element>
+  </folder>
+  <folder name="Technology &amp; Physical" id="id-02adba4e511849d2bdf56ec3393f75d2" type="technology">
+    <element xsi:type="archimate:Artifact" name="LangChain Tutorials" id="id-05837e09661442bd98b8f5f7e92f6ce0">
+      <documentation>225+ LangChain OpenTutorial files covering Agents, LangGraph, RAG, Chains, Tools, Memory, etc.</documentation>
+    </element>
+  </folder>
+  <folder name="Motivation" id="id-ea18fa2592e54b8294f7f6ef91e1c7d4" type="motivation"/>
+  <folder name="Implementation &amp; Migration" id="id-48fe357917b8446dad94f12e32085697" type="implementation_migration"/>
+  <folder name="Other" id="id-974f228dc0c04d6c958222cd06dcb364" type="other"/>
+  <folder name="Relations" id="id-1aef13d8b4874484ad4044c73a6db55e" type="relations"/>
+  <folder name="Views" id="id-47c767848948481e86bf175e4bdacf55" type="diagrams">
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Default View" id="id-2843071dbfb849e490708c1b036fdbca"/>
+  </folder>
+</archimate:model>

@@ -1,0 +1,626 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<archimate:model xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:archimate="http://www.archimatetool.com/archimate" name="Arquitectura Modelo de Aprendizaje" id="id-model-001" version="5.0.0">
+  <!-- ============================================================ -->
+  <!-- FOLDER: Strategy                                             -->
+  <!-- ============================================================ -->
+  <folder name="Strategy" id="id-folder-strategy" type="strategy">
+    <element xsi:type="archimate:Driver" name="Necesidad de Aprendizaje Continuo" id="id-elem-driver">
+      <documentation>Un agente inteligente necesita leer documentación técnica de cualquier dominio, extraer conocimiento estructurado y almacenarlo de forma persistente para poder razonar sobre ello.</documentation>
+    </element>
+    <element xsi:type="archimate:Goal" name="Base de Conocimiento Persistente y Evolutiva" id="id-elem-goal">
+      <documentation>Construir una memoria de largo plazo que crece con cada nuevo documento, es persistente entre sesiones y permite consultas precisas con trazabilidad de fuentes.</documentation>
+    </element>
+    <element xsi:type="archimate:Outcome" name="Agente Capaz de Razonar sobre Cualquier Dominio" id="id-elem-outcome">
+      <documentation>El agente responde correctamente preguntas sobre manuales que nunca vio antes de ser ingeridos, citando la fuente exacta del conocimiento usado.</documentation>
+    </element>
+    <element xsi:type="archimate:CourseOfAction" name="Estrategia: Ingestión-Incremental + RAG + Verificación" id="id-elem-coa">
+      <documentation>Estrategia que combina: (1) ingestión incremental de documentos con detección de duplicados, (2) Retrieval-Augmented Generation para consultas, y (3) nodo de verificación que evalúa y autocorrige respuestas.</documentation>
+    </element>
+  </folder>
+
+  <!-- ============================================================ -->
+  <!-- FOLDER: Motivation                                           -->
+  <!-- ============================================================ -->
+  <folder name="Motivation" id="id-folder-motivation" type="motivation">
+    <element xsi:type="archimate:Stakeholder" name="Usuario del Conocimiento" id="id-elem-stakeholder-user">
+      <documentation>Persona que entrega documentos para que el agente aprenda y luego consulta el conocimiento adquirido.</documentation>
+    </element>
+    <element xsi:type="archimate:Principle" name="Principio: Conocimiento como Activo Persistente" id="id-elem-principle-knowledge">
+      <documentation>El conocimiento extraído debe ser tratado como un activo digital: persistente, versionado, trazable y no duplicable.</documentation>
+    </element>
+    <element xsi:type="archimate:Principle" name="Principio: Separación Memoria Corto/Largo Plazo" id="id-elem-principle-memory">
+      <documentation>La memoria de corto plazo (contexto conversacional) y la de largo plazo (base vectorial) deben estar separadas para evitar contaminación.</documentation>
+    </element>
+    <element xsi:type="archimate:Requirement" name="Soporte Multi-Formato" id="id-elem-req-formats">
+      <documentation>Soportar PDF, DOCX, TXT, Markdown, HTML, CSV como mínimo.</documentation>
+    </element>
+    <element xsi:type="archimate:Requirement" name="Idempotencia en Ingesta" id="id-elem-req-idempotent">
+      <documentation>Reprocesar un documento no debe duplicar información en la base vectorial.</documentation>
+    </element>
+    <element xsi:type="archimate:Requirement" name="Respuesta con Trazabilidad" id="id-elem-req-traceability">
+      <documentation>Toda respuesta debe incluir la fuente exacta (documento, sección) del conocimiento usado.</documentation>
+    </element>
+  </folder>
+
+  <!-- ============================================================ -->
+  <!-- FOLDER: Business                                             -->
+  <!-- ============================================================ -->
+  <folder name="Business" id="id-folder-business" type="business">
+    <element xsi:type="archimate:BusinessProcess" name="Aprender de Documentos" id="id-elem-bp-learn">
+      <documentation>Proceso de ingestión: recibir documento → extraer texto → dividir en chunks → generar embeddings → almacenar en base vectorial.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessProcess" name="Consultar Conocimiento" id="id-elem-bp-query">
+      <documentation>Proceso de consulta: recibir pregunta → buscar chunks relevantes → generar respuesta RAG → verificar fundamentación → devolver con fuentes.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessProcess" name="Gestionar Conocimiento" id="id-elem-bp-manage">
+      <documentation>Proceso de administración: listar documentos aprendidos, eliminar conocimiento obsoleto, versionar actualizaciones.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessProcess" name="Evaluar Calidad del Aprendizaje" id="id-elem-bp-evaluate">
+      <documentation>Proceso de evaluación: verificar que las respuestas estén bien fundamentadas, detectar alucinaciones, medir precisión del RAG.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessObject" name="Documento Técnico" id="id-elem-bo-doc">
+      <documentation>Manual, PDF, especificación, wiki o cualquier fuente de conocimiento técnico.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessObject" name="Chunk de Conocimiento" id="id-elem-bo-chunk">
+      <documentation>Fragmento de texto con metadatos (fuente, sección, fecha) listo para ser embebido y almacenado.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessObject" name="Respuesta con Fuentes" id="id-elem-bo-answer">
+      <documentation>Respuesta generada que incluye citas a los documentos y secciones de donde se extrajo la información.</documentation>
+    </element>
+    <element xsi:type="archimate:Contract" name="Contrato de Calidad: Precisión Mínima" id="id-elem-contract">
+      <documentation>Las respuestas deben estar fundamentadas en al menos un chunk recuperado. Si no hay suficiente información, el agente debe indicarlo explícitamente.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessActor" name="Usuario del Conocimiento" id="id-elem-ba-user">
+      <documentation>Rol que interactúa con el sistema para subir documentos, consultar conocimiento y gestionar la base de conocimiento.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessInteraction" name="UC: Subir Documento" id="id-elem-uc-upload">
+      <documentation>Caso de uso: el usuario entrega un archivo o URL para que el agente lo procese y aprenda su contenido.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessInteraction" name="UC: Consultar Conocimiento" id="id-elem-uc-query">
+      <documentation>Caso de uso: el usuario formula una pregunta y obtiene respuesta fundamentada con citas a las fuentes.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessInteraction" name="UC: Gestionar Conocimiento" id="id-elem-uc-manage">
+      <documentation>Caso de uso: el usuario lista documentos aprendidos, elimina conocimiento obsoleto o actualiza versiones.</documentation>
+    </element>
+    <element xsi:type="archimate:BusinessInteraction" name="UC: Evaluar Respuesta" id="id-elem-uc-eval">
+      <documentation>Caso de uso: el usuario revisa la calidad de la respuesta, verifica fuentes o reporta alucinaciones.</documentation>
+    </element>
+  </folder>
+
+  <!-- ============================================================ -->
+  <!-- FOLDER: Application                                          -->
+  <!-- ============================================================ -->
+  <folder name="Application" id="id-folder-app" type="application">
+    <!-- Application Services -->
+    <element xsi:type="archimate:ApplicationService" name="OpenAI-Compatible Proxy" id="id-elem-as-proxy">
+      <documentation>Servicio principal que expone endpoints compatibles con OpenAI API (/v1/models, /v1/chat/completions) con RAG automático por colección. Cualquier herramienta (opencode, continue, Cursor) lo ve como un LLM.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationService" name="Pipeline Ingesta" id="id-elem-as-pipeline-ingest">
+      <documentation>Servicio que recibe documentos, los procesa (loader → splitter → embeddings) y almacena en la colección correspondiente de la base vectorial.</documentation>
+    </element>
+
+    <!-- API Router -->
+    <element xsi:type="archimate:ApplicationComponent" name="API Router (FastAPI)" id="id-elem-ac-api-router">
+      <documentation>FastAPI que expone los endpoints OpenAI-compatibles: GET /v1/models (lista colecciones), POST /v1/chat/completions (chat con RAG), POST /v1/ingest (subir documento). Enruta a RAG Middleware o Pipeline Ingesta según el endpoint.</documentation>
+    </element>
+
+    <!-- RAG Middleware -->
+    <element xsi:type="archimate:ApplicationComponent" name="RAG Middleware" id="id-elem-ac-rag-mw">
+      <documentation>Intercepta /v1/chat/completions: extrae el model → determina colección Chroma → retrieval semántico (top-k) → inyecta contexto en system message → pasa al LLM Router. Soporta streaming SSE.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationComponent" name="LLM Router" id="id-elem-ac-llm-router">
+      <documentation>Recibe el prompt enriquecido con contexto. Por configuración (YAML), decide qué LLM backend usar: Ollama local, OpenAI API, Claude API, o cualquier API compatible. Forwardea la request y reenvía la respuesta incluyendo fuentes como metadato.</documentation>
+    </element>
+
+    <!-- Pipeline Ingesta -->
+    <element xsi:type="archimate:ApplicationComponent" name="Pipeline Ingesta" id="id-elem-ac-pipeline-ingest">
+      <documentation>Procesa documentos: carga con LangChain loaders (PDF, DOCX, TXT, MD, HTML, CSV) → divide con text splitters (RecursiveCharacter, semántico) → genera embeddings → almacena upsert en la colección especificada. Detecta duplicados por hash.</documentation>
+    </element>
+
+    <!-- Memory -->
+    <element xsi:type="archimate:ApplicationComponent" name="Memoria de Corto Plazo" id="id-elem-ac-memory">
+      <documentation>Almacena el contexto de la conversación actual, separado de la memoria de largo plazo (base vectorial multi-colección).</documentation>
+    </element>
+
+    <!-- LangChain Framework Collaboration -->
+    <element xsi:type="archimate:ApplicationCollaboration" name="Framework LangChain" id="id-elem-ac-langchain">
+      <documentation>Conjunto de librerías reutilizables: document loaders, text splitters, embedding wrappers, vectorstores.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationFunction" name="Func: Document Loaders" id="id-elem-fn-loaders">
+      <documentation>Lectura de PDF, DOCX, TXT, Markdown, HTML, CSV.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationFunction" name="Func: Text Splitters" id="id-elem-fn-splitters">
+      <documentation>Estrategias de chunking: por tamaño, por sección (RecursiveCharacter), semántico.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationFunction" name="Func: Embedding Models" id="id-elem-fn-embeddings">
+      <documentation>Wrappers para modelos de embedding: OpenAI, Voyage, Cohere, HuggingFace.</documentation>
+    </element>
+    <element xsi:type="archimate:ApplicationFunction" name="Func: Vector Store Interface" id="id-elem-fn-vectorstore">
+      <documentation>Interfaz unificada para bases vectoriales: Chroma, Qdrant, Pinecone, Weaviate, PGVector.</documentation>
+    </element>
+  </folder>
+
+  <!-- ============================================================ -->
+  <!-- FOLDER: Technology & Physical                                -->
+  <!-- ============================================================ -->
+  <folder name="Technology &amp; Physical" id="id-folder-tech" type="technology">
+    <element xsi:type="archimate:Node" name="Chroma Multi-Colección" id="id-elem-node-vectordb">
+      <documentation>Base vectorial persistente con una colección por tema/modelo. Cada colección almacena chunks + embeddings + metadatos. Chroma para prototipo; Qdrant/PGVector para producción.</documentation>
+    </element>
+    <element xsi:type="archimate:Artifact" name="Índice Vectorial Persistente" id="id-elem-artifact-index">
+      <documentation>Archivos de índice en disco (Chroma) o tablas PostgreSQL con extensiones vectoriales. Organizado por colecciones/namespaces (un índice por tema).</documentation>
+    </element>
+    <element xsi:type="archimate:Artifact" name="Documentos Originales" id="id-elem-artifact-docs">
+      <documentation>Almacenamiento opcional de documentos originales para reprocesamiento o re-embedding.</documentation>
+    </element>
+    <element xsi:type="archimate:Artifact" name="Sistema Archivos Local" id="id-elem-artifact-localfs">
+      <documentation>Directorios del host montados como volúmenes Docker: ./documentos/, ./data/chroma/, ./config/.</documentation>
+    </element>
+    <element xsi:type="archimate:TechnologyService" name="Python 3.11+ Runtime" id="id-elem-ts-python">
+      <documentation>Entorno de ejecución Python para el API Router, RAG Middleware, LLM Router y Pipeline Ingesta.</documentation>
+    </element>
+    <element xsi:type="archimate:TechnologyService" name="LLM Backend (Configurable)" id="id-elem-ts-llm-backend">
+      <documentation>Backend de LLM unificado y configurable: Ollama local (:11434), OpenAI API, Claude API, o cualquier API compatible. Determinado por configuración YAML por modelo.</documentation>
+    </element>
+    <element xsi:type="archimate:TechnologyService" name="Embedding Service" id="id-elem-ts-embed">
+      <documentation>Servicio de generación de embeddings: OpenAI text-embedding-3-large o alternativas locales (bge-large, nomic-embed-text).</documentation>
+    </element>
+    <element xsi:type="archimate:TechnologyService" name="Docker Container" id="id-elem-ts-docker">
+      <documentation>Contenedores Docker para despliegue local con docker-compose: agente-proxy, chroma-db, ollama.</documentation>
+    </element>
+    <element xsi:type="archimate:Path" name="Volumen Docker: ./documentos → /app/docs" id="id-elem-path-vol-docs">
+      <documentation>Montaje del directorio local de documentos en el contenedor para ingestión.</documentation>
+    </element>
+    <element xsi:type="archimate:Path" name="Volumen Docker: ./data → /app/data" id="id-elem-path-vol-data">
+      <documentation>Montaje del directorio local de datos (incluyendo Chroma) en el contenedor.</documentation>
+    </element>
+  </folder>
+
+  <!-- ============================================================ -->
+  <!-- FOLDER: Implementation & Migration                           -->
+  <!-- ============================================================ -->
+  <folder name="Implementation &amp; Migration" id="id-folder-impl" type="implementation_migration">
+    <element xsi:type="archimate:Plateau" name="Fase 1: Prototipo Local" id="id-elem-plateau1">
+      <documentation>Chroma como base vectorial, embeddings OpenAI, LLM vía API, todo en un solo proceso Python.</documentation>
+    </element>
+    <element xsi:type="archimate:Plateau" name="Fase 2: Producción Escalable" id="id-elem-plateau2">
+      <documentation>Qdrant/PGVector, modelos locales opcionales, FastAPI con endpoints REST, MCP como servidor dedicado.</documentation>
+    </element>
+    <element xsi:type="archimate:Plateau" name="Fase 3: Ecosistema Multi-Agente" id="id-elem-plateau3">
+      <documentation>Múltiples agentes de aprendizaje especializados por dominio, compartición de conocimiento entre agentes vía MCP, evaluación continua con LangSmith.</documentation>
+    </element>
+    <element xsi:type="archimate:WorkPackage" name="Implementar Grafo Base (Router + Ingesta + Consulta)" id="id-elem-wp1">
+      <documentation>Work package para la implementación del grafo mínimo viable.</documentation>
+    </element>
+    <element xsi:type="archimate:WorkPackage" name="Integrar MCP y FastAPI" id="id-elem-wp2">
+      <documentation>Work package para exponer el agente como servidor MCP y API REST.</documentation>
+    </element>
+    <element xsi:type="archimate:WorkPackage" name="Incorporar Verificación y Evaluación" id="id-elem-wp3">
+      <documentation>Work package para el nodo de verificación, evaluación de calidad y LangSmith.</documentation>
+    </element>
+  </folder>
+
+  <!-- ============================================================ -->
+  <!-- FOLDER: Other                                                -->
+  <!-- ============================================================ -->
+  <folder name="Other" id="id-folder-other" type="other">
+    <element xsi:type="archimate:Grouping" name="Pipeline Ingesta" id="id-elem-group-ingest">
+      <documentation>Agrupa las funciones del pipeline de ingestión: Loader → Splitter → Embeddings → Store en colección.</documentation>
+    </element>
+    <element xsi:type="archimate:Grouping" name="Proxy RAG" id="id-elem-group-proxy">
+      <documentation>Agrupa los componentes del proxy: API Router, RAG Middleware, LLM Router.</documentation>
+    </element>
+  </folder>
+
+  <!-- ============================================================ -->
+  <!-- FOLDER: Relations                                            -->
+  <!-- ============================================================ -->
+  <folder name="Relations" id="id-folder-relations" type="relations">
+    <!-- ========== STRATEGY → MOTIVATION ========== -->
+    <element xsi:type="archimate:AssociationRelationship" name="impulsa" id="id-rel-driver-goal" source="id-elem-driver" target="id-elem-goal"/>
+    <element xsi:type="archimate:AssociationRelationship" name="se mide por" id="id-rel-goal-outcome" source="id-elem-goal" target="id-elem-outcome"/>
+
+    <!-- ========== APPLICATION COMPOSITIONS ========== -->
+    <!-- Proxy compone Router + RAG Middleware + LLM Router -->
+    <element xsi:type="archimate:CompositionRelationship" name="expone" id="id-rel-comp-proxy-router" source="id-elem-as-proxy" target="id-elem-ac-api-router"/>
+    <element xsi:type="archimate:CompositionRelationship" name="incluye" id="id-rel-comp-proxy-rag" source="id-elem-as-proxy" target="id-elem-ac-rag-mw"/>
+    <element xsi:type="archimate:CompositionRelationship" name="incluye" id="id-rel-comp-proxy-llm" source="id-elem-as-proxy" target="id-elem-ac-llm-router"/>
+    <element xsi:type="archimate:CompositionRelationship" name="incluye" id="id-rel-comp-proxy-memory" source="id-elem-as-proxy" target="id-elem-ac-memory"/>
+
+    <!-- Pipeline Ingesta compose -->
+    <element xsi:type="archimate:CompositionRelationship" name="implementa" id="id-rel-comp-pipeline-service" source="id-elem-as-pipeline-ingest" target="id-elem-ac-pipeline-ingest"/>
+
+    <!-- LangChain compone funciones -->
+    <element xsi:type="archimate:CompositionRelationship" name="incluye" id="id-rel-comp-lc-loaders" source="id-elem-ac-langchain" target="id-elem-fn-loaders"/>
+    <element xsi:type="archimate:CompositionRelationship" name="incluye" id="id-rel-comp-lc-splitters" source="id-elem-ac-langchain" target="id-elem-fn-splitters"/>
+    <element xsi:type="archimate:CompositionRelationship" name="incluye" id="id-rel-comp-lc-embeddings" source="id-elem-ac-langchain" target="id-elem-fn-embeddings"/>
+    <element xsi:type="archimate:CompositionRelationship" name="incluye" id="id-rel-comp-lc-vectorstore" source="id-elem-ac-langchain" target="id-elem-fn-vectorstore"/>
+
+    <!-- Grouping compositions -->
+    <element xsi:type="archimate:CompositionRelationship" name="agrupa" id="id-rel-group-ingest" source="id-elem-group-ingest" target="id-elem-ac-pipeline-ingest"/>
+    <element xsi:type="archimate:CompositionRelationship" name="agrupa" id="id-rel-group-proxy-router" source="id-elem-group-proxy" target="id-elem-ac-api-router"/>
+    <element xsi:type="archimate:CompositionRelationship" name="agrupa" id="id-rel-group-proxy-rag" source="id-elem-group-proxy" target="id-elem-ac-rag-mw"/>
+    <element xsi:type="archimate:CompositionRelationship" name="agrupa" id="id-rel-group-proxy-llm" source="id-elem-group-proxy" target="id-elem-ac-llm-router"/>
+
+    <!-- ========== APPLICATION SERVING RELATIONSHIPS ========== -->
+    <!-- LangChain sirve a componentes -->
+    <element xsi:type="archimate:ServingRelationship" name="proporciona loaders" id="id-rel-serve-langchain-ingest" source="id-elem-ac-langchain" target="id-elem-ac-pipeline-ingest"/>
+    <element xsi:type="archimate:ServingRelationship" name="proporciona vectorstore" id="id-rel-serve-langchain-rag" source="id-elem-ac-langchain" target="id-elem-ac-rag-mw"/>
+
+    <!-- Servicios de aplicación sirven a procesos de negocio -->
+    <element xsi:type="archimate:ServingRelationship" name="soporta" id="id-rel-serve-pipeline-bp-learn" source="id-elem-as-pipeline-ingest" target="id-elem-bp-learn"/>
+    <element xsi:type="archimate:ServingRelationship" name="soporta" id="id-rel-serve-proxy-bp-query" source="id-elem-as-proxy" target="id-elem-bp-query"/>
+    <element xsi:type="archimate:ServingRelationship" name="soporta" id="id-rel-serve-proxy-bp-manage" source="id-elem-as-proxy" target="id-elem-bp-manage"/>
+    <element xsi:type="archimate:ServingRelationship" name="soporta" id="id-rel-serve-proxy-bp-eval" source="id-elem-as-proxy" target="id-elem-bp-evaluate"/>
+
+    <!-- Servicios a Use Cases -->
+    <element xsi:type="archimate:ServingRelationship" name="soporta" id="id-rel-serve-pipeline-uc-upload" source="id-elem-as-pipeline-ingest" target="id-elem-uc-upload"/>
+    <element xsi:type="archimate:ServingRelationship" name="soporta" id="id-rel-serve-proxy-uc-query" source="id-elem-as-proxy" target="id-elem-uc-query"/>
+    <element xsi:type="archimate:ServingRelationship" name="soporta" id="id-rel-serve-proxy-uc-manage" source="id-elem-as-proxy" target="id-elem-uc-manage"/>
+    <element xsi:type="archimate:ServingRelationship" name="soporta" id="id-rel-serve-proxy-uc-eval" source="id-elem-as-proxy" target="id-elem-uc-eval"/>
+
+    <!-- ========== TECHNOLOGY SERVING RELATIONSHIPS ========== -->
+    <element xsi:type="archimate:ServingRelationship" name="ejecuta" id="id-rel-serve-python-router" source="id-elem-ts-python" target="id-elem-ac-api-router"/>
+    <element xsi:type="archimate:ServingRelationship" name="ejecuta" id="id-rel-serve-python-rag" source="id-elem-ts-python" target="id-elem-ac-rag-mw"/>
+    <element xsi:type="archimate:ServingRelationship" name="ejecuta" id="id-rel-serve-python-llm" source="id-elem-ts-python" target="id-elem-ac-llm-router"/>
+    <element xsi:type="archimate:ServingRelationship" name="ejecuta" id="id-rel-serve-python-pipeline" source="id-elem-ts-python" target="id-elem-ac-pipeline-ingest"/>
+    <element xsi:type="archimate:ServingRelationship" name="provee embeddings" id="id-rel-serve-embed-pipeline" source="id-elem-ts-embed" target="id-elem-ac-pipeline-ingest"/>
+    <element xsi:type="archimate:ServingRelationship" name="provee LLM" id="id-rel-serve-llm-router" source="id-elem-ts-llm-backend" target="id-elem-ac-llm-router"/>
+    <element xsi:type="archimate:ServingRelationship" name="contiene" id="id-rel-serve-docker-python" source="id-elem-ts-docker" target="id-elem-ts-python"/>
+    <element xsi:type="archimate:ServingRelationship" name="monta" id="id-rel-serve-docker-vol-data" source="id-elem-ts-docker" target="id-elem-path-vol-data"/>
+    <element xsi:type="archimate:ServingRelationship" name="monta" id="id-rel-serve-docker-vol-docs" source="id-elem-ts-docker" target="id-elem-path-vol-docs"/>
+
+    <!-- ========== ACCESS RELATIONSHIPS ========== -->
+    <element xsi:type="archimate:AccessRelationship" name="escribe/lee" id="id-rel-access-pipeline-vdb" source="id-elem-ac-pipeline-ingest" target="id-elem-node-vectordb"/>
+    <element xsi:type="archimate:AccessRelationship" name="lee" id="id-rel-access-rag-vdb" source="id-elem-ac-rag-mw" target="id-elem-node-vectordb"/>
+    <element xsi:type="archimate:AccessRelationship" name="lee/escribe" id="id-rel-access-rag-memory" source="id-elem-ac-rag-mw" target="id-elem-ac-memory"/>
+    <element xsi:type="archimate:AccessRelationship" name="accede a" id="id-rel-access-vol-data-vdb" source="id-elem-path-vol-data" target="id-elem-node-vectordb"/>
+    <element xsi:type="archimate:AccessRelationship" name="accede a" id="id-rel-access-vol-docs-artifact" source="id-elem-path-vol-docs" target="id-elem-artifact-docs"/>
+
+    <!-- ========== REALIZATION RELATIONSHIPS ========== -->
+    <element xsi:type="archimate:RealizationRelationship" name="realiza" id="id-rel-realize-router-proxy" source="id-elem-ac-api-router" target="id-elem-as-proxy"/>
+    <element xsi:type="archimate:RealizationRelationship" name="realiza" id="id-rel-realize-pipeline-ingest" source="id-elem-ac-pipeline-ingest" target="id-elem-as-pipeline-ingest"/>
+    <element xsi:type="archimate:RealizationRelationship" name="realiza" id="id-rel-realize-coa-goal" source="id-elem-coa" target="id-elem-goal"/>
+
+    <!-- ========== FLOW RELATIONSHIPS ========== -->
+    <element xsi:type="archimate:TriggeringRelationship" name="request →" id="id-rel-trigger-api-rag" source="id-elem-ac-api-router" target="id-elem-ac-rag-mw"/>
+    <element xsi:type="archimate:TriggeringRelationship" name="request →" id="id-rel-trigger-api-pipeline" source="id-elem-ac-api-router" target="id-elem-ac-pipeline-ingest"/>
+    <element xsi:type="archimate:TriggeringRelationship" name="context →" id="id-rel-trigger-rag-llm" source="id-elem-ac-rag-mw" target="id-elem-ac-llm-router"/>
+
+    <!-- ========== INFLUENCE RELATIONSHIPS (Motivation) ========== -->
+    <element xsi:type="archimate:InfluenceRelationship" name="influye positivamente" id="id-rel-influence-principle-knowledge" source="id-elem-principle-knowledge" target="id-elem-goal"/>
+    <element xsi:type="archimate:InfluenceRelationship" name="influye positivamente" id="id-rel-influence-principle-memory" source="id-elem-principle-memory" target="id-elem-goal"/>
+    <element xsi:type="archimate:InfluenceRelationship" name="motiva" id="id-rel-influence-req-formats" source="id-elem-req-formats" target="id-elem-ac-pipeline-ingest"/>
+    <element xsi:type="archimate:InfluenceRelationship" name="motiva" id="id-rel-influence-req-idempotent" source="id-elem-req-idempotent" target="id-elem-ac-pipeline-ingest"/>
+    <element xsi:type="archimate:InfluenceRelationship" name="motiva" id="id-rel-influence-req-trace" source="id-elem-req-traceability" target="id-elem-ac-rag-mw"/>
+
+    <!-- ========== ASSOCIATION RELATIONSHIPS ========== -->
+    <element xsi:type="archimate:AssociationRelationship" name="se relaciona" id="id-rel-assoc-contract-quality" source="id-elem-contract" target="id-elem-bp-evaluate"/>
+
+    <!-- ========== BUSINESS USE CASE RELATIONSHIPS ========== -->
+    <element xsi:type="archimate:AssociationRelationship" name="participa en" id="id-rel-assoc-actor-uc-upload" source="id-elem-ba-user" target="id-elem-uc-upload"/>
+    <element xsi:type="archimate:AssociationRelationship" name="participa en" id="id-rel-assoc-actor-uc-query" source="id-elem-ba-user" target="id-elem-uc-query"/>
+    <element xsi:type="archimate:AssociationRelationship" name="participa en" id="id-rel-assoc-actor-uc-manage" source="id-elem-ba-user" target="id-elem-uc-manage"/>
+    <element xsi:type="archimate:AssociationRelationship" name="participa en" id="id-rel-assoc-actor-uc-eval" source="id-elem-ba-user" target="id-elem-uc-eval"/>
+
+    <!-- BusinessProcess → Use Cases (Realization) -->
+    <element xsi:type="archimate:RealizationRelationship" name="realiza" id="id-rel-realize-learn-uc" source="id-elem-bp-learn" target="id-elem-uc-upload"/>
+    <element xsi:type="archimate:RealizationRelationship" name="realiza" id="id-rel-realize-query-uc" source="id-elem-bp-query" target="id-elem-uc-query"/>
+    <element xsi:type="archimate:RealizationRelationship" name="realiza" id="id-rel-realize-manage-uc" source="id-elem-bp-manage" target="id-elem-uc-manage"/>
+    <element xsi:type="archimate:RealizationRelationship" name="realiza" id="id-rel-realize-eval-uc" source="id-elem-bp-evaluate" target="id-elem-uc-eval"/>
+  </folder>
+
+  <!-- ============================================================ -->
+  <!-- FOLDER: Views (Diagrams)                                     -->
+  <!-- ============================================================ -->
+  <folder name="Views" id="id-folder-views" type="diagrams">
+    <!-- ===== Vista 1: Contexto y Despliegue ===== -->
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Vista 1: Contexto y Despliegue" id="id-view-context">
+      <documentation>Arquitectura de alto nivel del OpenAI-Compatible RAG Proxy. Muestra el proxy con sus componentes internos (API Router, RAG Middleware, LLM Router), el Pipeline Ingesta, y la infraestructura tecnológica (Chroma multi-colección, LLM Backend, Docker).</documentation>
+
+      <!-- Application Services -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-as-proxy" id="id-do-v1-proxy">
+        <bounds x="30" y="30" width="220" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-as-pipeline-ingest" id="id-do-v1-pipeline-svc">
+        <bounds x="560" y="30" width="220" height="55"/>
+      </child>
+
+      <!-- API Router -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-api-router" id="id-do-v1-router">
+        <bounds x="30" y="120" width="220" height="55"/>
+      </child>
+
+      <!-- RAG Middleware + LLM Router -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-rag-mw" id="id-do-v1-rag">
+        <bounds x="30" y="210" width="220" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-llm-router" id="id-do-v1-llm">
+        <bounds x="30" y="300" width="220" height="55"/>
+      </child>
+
+      <!-- Pipeline Ingesta -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-pipeline-ingest" id="id-do-v1-pipeline">
+        <bounds x="560" y="120" width="220" height="55"/>
+      </child>
+
+      <!-- LangChain -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-langchain" id="id-do-v1-langchain">
+        <bounds x="560" y="210" width="220" height="55"/>
+      </child>
+
+      <!-- Memory -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-memory" id="id-do-v1-memory">
+        <bounds x="560" y="300" width="220" height="55"/>
+      </child>
+
+      <!-- Chroma Vector DB -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-node-vectordb" id="id-do-v1-vectordb">
+        <bounds x="300" y="410" width="220" height="55"/>
+      </child>
+
+      <!-- Technology Services -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ts-python" id="id-do-v1-python">
+        <bounds x="30" y="510" width="180" height="50"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ts-llm-backend" id="id-do-v1-llm-backend">
+        <bounds x="300" y="510" width="220" height="50"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ts-embed" id="id-do-v1-embed">
+        <bounds x="560" y="510" width="220" height="50"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ts-docker" id="id-do-v1-docker">
+        <bounds x="30" y="600" width="220" height="45"/>
+      </child>
+    </element>
+
+    <!-- ===== Vista 2: Procesos de Negocio ===== -->
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Vista 2: Procesos de Negocio y Valor" id="id-view-business">
+      <documentation>Muestra los procesos de negocio que el sistema soporta: Aprender, Consultar, Gestionar y Evaluar, con los objetos de negocio involucrados y los servicios de aplicación que los realizan.</documentation>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-stakeholder-user" id="id-do-v2-stakeholder">
+        <bounds x="40" y="30" width="180" height="55"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-driver" id="id-do-v2-driver">
+        <bounds x="40" y="130" width="180" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-goal" id="id-do-v2-goal">
+        <bounds x="280" y="130" width="220" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-outcome" id="id-do-v2-outcome">
+        <bounds x="560" y="130" width="220" height="55"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bp-learn" id="id-do-v2-bp-learn">
+        <bounds x="40" y="250" width="180" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bp-query" id="id-do-v2-bp-query">
+        <bounds x="260" y="250" width="180" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bp-manage" id="id-do-v2-bp-manage">
+        <bounds x="480" y="250" width="180" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bp-evaluate" id="id-do-v2-bp-evaluate">
+        <bounds x="700" y="250" width="180" height="55"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bo-doc" id="id-do-v2-bo-doc">
+        <bounds x="40" y="350" width="180" height="45"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bo-chunk" id="id-do-v2-bo-chunk">
+        <bounds x="260" y="350" width="180" height="45"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bo-answer" id="id-do-v2-bo-answer">
+        <bounds x="480" y="350" width="180" height="45"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-as-pipeline-ingest" id="id-do-v2-as-pipeline">
+        <bounds x="40" y="450" width="200" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-as-proxy" id="id-do-v2-as-proxy">
+        <bounds x="280" y="450" width="200" height="55"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-principle-knowledge" id="id-do-v2-principle-k">
+        <bounds x="700" y="450" width="200" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-principle-memory" id="id-do-v2-principle-m">
+        <bounds x="700" y="530" width="200" height="55"/>
+      </child>
+    </element>
+
+    <!-- ===== Vista 3: Flujo del Proxy (Procesamiento) ===== -->
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Vista 3: Flujo del Proxy (Procesamiento)" id="id-view-graph">
+      <documentation>Flujo detallado del OpenAI-Compatible Proxy y Pipeline Ingesta. Muestra dos caminos: /v1/chat/completions (API Router → RAG Middleware → LLM Router → LLM Backend) y /v1/ingest (API Router → Pipeline Ingesta → Chroma Multi-Colección).</documentation>
+
+      <!-- API Router -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-api-router" id="id-do-v3-router">
+        <bounds x="280" y="30" width="220" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-trigger-api-rag" id="id-conn-v3-router-rag" source="id-do-v3-router" target="id-do-v3-rag"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-trigger-api-pipeline" id="id-conn-v3-router-pipeline" source="id-do-v3-router" target="id-do-v3-pipeline"/>
+      </child>
+
+      <!-- Ruta Chat -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-rag-mw" id="id-do-v3-rag">
+        <bounds x="40" y="140" width="220" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-trigger-rag-llm" id="id-conn-v3-rag-llm" source="id-do-v3-rag" target="id-do-v3-llm-router"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-llm-router" id="id-do-v3-llm-router">
+        <bounds x="40" y="240" width="220" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ts-llm-backend" id="id-do-v3-llm-backend">
+        <bounds x="40" y="340" width="220" height="55"/>
+      </child>
+
+      <!-- Ruta Ingesta -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-pipeline-ingest" id="id-do-v3-pipeline">
+        <bounds x="560" y="140" width="220" height="55"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-node-vectordb" id="id-do-v3-vectordb">
+        <bounds x="560" y="240" width="220" height="55"/>
+      </child>
+
+      <!-- Groupings -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-group-proxy" id="id-do-v3-group-proxy">
+        <bounds x="20" y="100" width="270" height="220"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-group-ingest" id="id-do-v3-group-ingest">
+        <bounds x="540" y="100" width="260" height="220"/>
+      </child>
+    </element>
+
+    <!-- ===== Vista 4: Negocio, Aplicación y Despliegue Local ===== -->
+    <element xsi:type="archimate:ArchimateDiagramModel" name="Vista 4: Negocio, Aplicación y Despliegue Local" id="id-view-local">
+      <documentation>Vista integral de 3 capas. Capa de Negocio: actor, casos de uso y procesos de negocio. Capa de Aplicación: OpenAI-Compatible Proxy (API Router + RAG Middleware + LLM Router) y Pipeline Ingesta. Capa de Tecnología: despliegue local con Docker, Chroma multi-colección, LLM Backend y volúmenes.</documentation>
+
+      <!-- ===================== BUSINESS LAYER ===================== -->
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ba-user" id="id-do-v4-ba-user">
+        <bounds x="40" y="30" width="180" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-assoc-actor-uc-upload" id="id-conn-v4-ba-uc1" source="id-do-v4-ba-user" target="id-do-v4-uc-upload"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-assoc-actor-uc-query" id="id-conn-v4-ba-uc2" source="id-do-v4-ba-user" target="id-do-v4-uc-query"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-assoc-actor-uc-manage" id="id-conn-v4-ba-uc3" source="id-do-v4-ba-user" target="id-do-v4-uc-manage"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-assoc-actor-uc-eval" id="id-conn-v4-ba-uc4" source="id-do-v4-ba-user" target="id-do-v4-uc-eval"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-uc-upload" id="id-do-v4-uc-upload">
+        <bounds x="40" y="120" width="180" height="45"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-uc-query" id="id-do-v4-uc-query">
+        <bounds x="260" y="120" width="200" height="45"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-uc-manage" id="id-do-v4-uc-manage">
+        <bounds x="500" y="120" width="210" height="45"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-uc-eval" id="id-do-v4-uc-eval">
+        <bounds x="750" y="120" width="180" height="45"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bp-learn" id="id-do-v4-bp-learn">
+        <bounds x="40" y="210" width="180" height="50"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-realize-learn-uc" id="id-conn-v4-bp-uc1" source="id-do-v4-bp-learn" target="id-do-v4-uc-upload"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bp-query" id="id-do-v4-bp-query">
+        <bounds x="260" y="210" width="200" height="50"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-realize-query-uc" id="id-conn-v4-bp-uc2" source="id-do-v4-bp-query" target="id-do-v4-uc-query"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bp-manage" id="id-do-v4-bp-manage">
+        <bounds x="500" y="210" width="210" height="50"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-realize-manage-uc" id="id-conn-v4-bp-uc3" source="id-do-v4-bp-manage" target="id-do-v4-uc-manage"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-bp-evaluate" id="id-do-v4-bp-evaluate">
+        <bounds x="750" y="210" width="180" height="50"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-realize-eval-uc" id="id-conn-v4-bp-uc4" source="id-do-v4-bp-evaluate" target="id-do-v4-uc-eval"/>
+      </child>
+
+      <!-- ===================== APPLICATION LAYER ===================== -->
+
+      <!-- Application Services -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-as-pipeline-ingest" id="id-do-v4-as-pipeline">
+        <bounds x="40" y="300" width="200" height="45"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-pipeline-bp-learn" id="id-conn-v4-as-bp1" source="id-do-v4-as-pipeline" target="id-do-v4-bp-learn"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-pipeline-uc-upload" id="id-conn-v4-as-uc1" source="id-do-v4-as-pipeline" target="id-do-v4-uc-upload"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-as-proxy" id="id-do-v4-as-proxy">
+        <bounds x="280" y="300" width="200" height="45"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-proxy-uc-query" id="id-conn-v4-as-uc2" source="id-do-v4-as-proxy" target="id-do-v4-uc-query"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-proxy-bp-query" id="id-conn-v4-as-bp2" source="id-do-v4-as-proxy" target="id-do-v4-bp-query"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-proxy-bp-eval" id="id-conn-v4-as-bp4" source="id-do-v4-as-proxy" target="id-do-v4-bp-evaluate"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-proxy-bp-manage" id="id-conn-v4-as-bp3" source="id-do-v4-as-proxy" target="id-do-v4-bp-manage"/>
+      </child>
+
+      <!-- Proxy components - big visual box -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-group-proxy" id="id-do-v4-group-proxy">
+        <bounds x="270" y="375" width="530" height="140"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-api-router" id="id-do-v4-api-router">
+        <bounds x="290" y="390" width="140" height="35"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-rag-mw" id="id-do-v4-rag">
+        <bounds x="460" y="390" width="140" height="35"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-llm-router" id="id-do-v4-llm-router">
+        <bounds x="630" y="390" width="140" height="35"/>
+      </child>
+
+      <!-- Flow arrows inside proxy -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-memory" id="id-do-v4-memory">
+        <bounds x="10" y="400" width="130" height="40"/>
+      </child>
+
+      <!-- Pipeline Ingesta component -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-group-ingest" id="id-do-v4-group-ingest">
+        <bounds x="10" y="470" width="240" height="50"/>
+      </child>
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-pipeline-ingest" id="id-do-v4-pipeline">
+        <bounds x="20" y="480" width="220" height="35"/>
+      </child>
+
+      <!-- LangChain -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ac-langchain" id="id-do-v4-langchain">
+        <bounds x="820" y="390" width="180" height="50"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-langchain-ingest" id="id-conn-v4-lc-ingest" source="id-do-v4-langchain" target="id-do-v4-pipeline"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-langchain-rag" id="id-conn-v4-lc-rag" source="id-do-v4-langchain" target="id-do-v4-rag"/>
+      </child>
+
+      <!-- ===================== TECHNOLOGY LAYER ===================== -->
+
+      <!-- Docker Container -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ts-docker" id="id-do-v4-docker">
+        <bounds x="30" y="630" width="300" height="140"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ts-python" id="id-do-v4-python">
+        <bounds x="50" y="655" width="260" height="40"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-python-router" id="id-conn-v4-py-router" source="id-do-v4-python" target="id-do-v4-api-router"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-python-rag" id="id-conn-v4-py-rag" source="id-do-v4-python" target="id-do-v4-rag"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-python-llm" id="id-conn-v4-py-llm" source="id-do-v4-python" target="id-do-v4-llm-router"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-python-pipeline" id="id-conn-v4-py-pipeline" source="id-do-v4-python" target="id-do-v4-pipeline"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ts-embed" id="id-do-v4-embed">
+        <bounds x="50" y="715" width="260" height="40"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-embed-pipeline" id="id-conn-v4-embed-pipeline" source="id-do-v4-embed" target="id-do-v4-pipeline"/>
+      </child>
+
+      <!-- Chroma Multi-Colección -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-node-vectordb" id="id-do-v4-vectordb">
+        <bounds x="380" y="655" width="220" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-access-pipeline-vdb" id="id-conn-v4-pipeline-vdb" source="id-do-v4-pipeline" target="id-do-v4-vectordb"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-access-rag-vdb" id="id-conn-v4-rag-vdb" source="id-do-v4-rag" target="id-do-v4-vectordb"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-artifact-index" id="id-do-v4-index">
+        <bounds x="380" y="720" width="220" height="35"/>
+      </child>
+
+      <!-- LLM Backend -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-ts-llm-backend" id="id-do-v4-llm-backend">
+        <bounds x="650" y="655" width="220" height="55"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-serve-llm-router" id="id-conn-v4-llm-backend" source="id-do-v4-llm-backend" target="id-do-v4-llm-router"/>
+      </child>
+
+      <!-- Volumes -->
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-path-vol-docs" id="id-do-v4-vol-docs">
+        <bounds x="650" y="730" width="220" height="35"/>
+        <sourceConnection xsi:type="archimate:Connection" archimateRelationship="id-rel-access-vol-docs-artifact" id="id-conn-v4-vol-docs" source="id-do-v4-vol-docs" target="id-do-v4-artifact-docs"/>
+      </child>
+
+      <child xsi:type="archimate:DiagramObject" archimateElement="id-elem-artifact-docs" id="id-do-v4-artifact-docs">
+        <bounds x="920" y="655" width="170" height="100"/>
+      </child>
+    </element>
+  </folder>
+  <!-- ============================================================ -->
+  <property key="Report:Model:Hide:Business" value="false"/>
+  <property key="Report:Model:Hide:Application" value="false"/>
+  <property key="Report:Model:Hide:Technology&amp;Physical" value="false"/>
+  <property key="Report:Model:Hide:Motivation" value="false"/>
+  <property key="Report:Model:Hide:Implementation&amp;Migration" value="false"/>
+  <property key="Report:Model:Hide:Other" value="false"/>
+  <property key="Report:Model:Hide:Relations" value="false"/>
+  <property key="Report:Model:Hide:Views" value="false"/>
+  <property key="Report:Model:Hide:ViewNumbering" value="true"/>
+</archimate:model>

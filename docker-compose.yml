@@ -1,0 +1,37 @@
+# Author: Jaime Alfredo Bonilla Perez — jaimebp@gmail.com
+
+services:
+  proxy:
+    build: .
+    container_name: agente-proxy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./documentos:/app/documentos
+      - ./data:/app/data
+      - ./config.yaml:/app/config.yaml
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    depends_on:
+      - chroma
+      - ollama
+    restart: unless-stopped
+
+  chroma:
+    image: chromadb/chroma:latest
+    container_name: agente-chroma
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./data/chroma:/chroma/chroma
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: agente-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ~/.ollama:/root/.ollama
+    restart: unless-stopped
